@@ -1,20 +1,24 @@
 from pathlib import Path
 import pygame
+from laser import Laser
 
 baseDir = Path(__file__).resolve().parent
 playerImg = baseDir / "imgs" / "player.png"
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self,position, speed, screenWidth):
+    def __init__(self,position, speed, screenWidth, screenHeight):
         super().__init__()
 
         self.image = pygame.image.load(playerImg).convert_alpha()  # Load the player image
         self.rect = self.image.get_rect(midbottom=position)  # Get the rectangle of the image for positioning
         self.speed = speed
         self.screenWidth = screenWidth
+        self.screenHeight = screenHeight
         self.ready = True
         self.laserTime = 0
         self.laserTimeout = 500 # ms
+
+        self.lasers = pygame.sprite.Group()
 
     def playerInput(self):
         # Get the state of all keyboard buttons
@@ -27,7 +31,7 @@ class Player(pygame.sprite.Sprite):
 
         if keys[pygame.K_SPACE] and self.ready:
             self.fireLaser()
-            # self.ready = False
+            self.ready = False
             self.lastFire = pygame.time.get_ticks()  # tiem when last laser fired
 
     def reloadLaser(self):
@@ -44,10 +48,11 @@ class Player(pygame.sprite.Sprite):
             self.rect.right = self.screenWidth 
 
     def fireLaser(self):
-        print("poof!")
+        self.lasers.add(Laser(self.rect.center, -8, self.screenHeight)) 
 
 
     def update(self):
         self.playerInput()  # Update the player's position based on input
         self.playerBoundaryDetection()
         self.reloadLaser()
+        self.lasers.update()
