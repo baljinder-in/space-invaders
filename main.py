@@ -5,12 +5,13 @@ from player import Player
 class Game:
     # initialize the game with aliens and player
     def __init__(self):
-        playerSprite = Player((screenWidth/2,screenHeight-5)) # Create a player sprite at the specified position
+        playerSprite = Player((screenWidth/2,screenHeight-5),5,screenWidth) # Create a player sprite at the specified position
         self.player = pygame.sprite.GroupSingle(playerSprite) # Create a sprite group for the player
 
 
     # update the state of the game, including player and alien positions
     def updateGame(self):
+        self.player.update()
         self.player.draw(window) # Draw the player sprite on the window
 
 
