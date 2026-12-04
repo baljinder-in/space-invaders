@@ -2,6 +2,7 @@ import sys
 import pygame
 from player import Player
 from alien import Alien
+import barrier
 
 class Game:
     # initialize the game with aliens and player
@@ -12,6 +13,28 @@ class Game:
         #aliens
         self.aliens = pygame.sprite.Group()
         self.spawnAliens(rows=6,cols=8)
+
+        #barriers
+        self.barrierSprite = barrier.barrierSprite
+        self.blockSize = 6
+        self.blocks = pygame.sprite.Group()
+        # barrier position on x-axis, barrier position on y-axis, else is distance from left
+        self.spawnBarriers(0, 450, 70,280,465)
+
+    def spawnBarrier(self, xStartPosition, yStartPosition, xOffset):
+        for rowIndex, row in enumerate(self.barrierSprite):
+            for colIndex, col in enumerate(row):
+                if col == 'x':
+                    x = xStartPosition + colIndex * self.blockSize +xOffset
+                    y = yStartPosition + rowIndex * self.blockSize
+                    block = barrier.Barrier(self.blockSize,x,y)
+                    self.blocks.add(block)
+
+    def spawnBarriers(self,xStartPosition, yStartPosition, *offset):
+        for xOffset in offset:
+            self.spawnBarrier(xStartPosition, yStartPosition, xOffset)
+                    
+
 
     def spawnAliens(self,rows,cols):
         for rowIndex, row in enumerate(range(rows)):
@@ -32,6 +55,7 @@ class Game:
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
         self.aliens.draw(window) # Draw the alien sprites on the window
+        self.blocks.draw(window) # Draw the barrier blocks on the window
 
 
 pygame.init()
