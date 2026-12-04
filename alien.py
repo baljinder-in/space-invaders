@@ -8,6 +8,5 @@ class Alien(pygame.sprite.Sprite):
     def __init__(self, color, x, y):
         super().__init__()
         alienImg = './imgs/' + color + '.png'
-        print(alienImg)
         self.image = pygame.image.load(alienImg).convert_alpha()
         self.rect = self.image.get_rect(topleft=(x,y))
