@@ -19,7 +19,7 @@ class Game:
         self.blockSize = 6
         self.blocks = pygame.sprite.Group()
         # barrier position on x-axis, barrier position on y-axis, else is distance from left
-        self.spawnBarriers(0, 450, 70,280,465)
+        self.spawnBarriers(0, 450, 70, 200, 330,460)
 
     def spawnBarrier(self, xStartPosition, yStartPosition, xOffset):
         for rowIndex, row in enumerate(self.barrierSprite):
