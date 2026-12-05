@@ -10,3 +10,6 @@ class Alien(pygame.sprite.Sprite):
         alienImg = './imgs/' + color + '.png'
         self.image = pygame.image.load(alienImg).convert_alpha()
         self.rect = self.image.get_rect(topleft=(x,y))
+
+    def update(self, direction):
+        self.rect.x += direction

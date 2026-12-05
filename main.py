@@ -13,6 +13,7 @@ class Game:
         #aliens
         self.aliens = pygame.sprite.Group()
         self.spawnAliens(rows=6,cols=8)
+        self.alienDirection = 1 # initial alien direction to +ve x-axis
 
         #barriers
         self.barrierSprite = barrier.barrierSprite
@@ -47,10 +48,26 @@ class Game:
                 elif rowIndex >=1 and rowIndex <3: alienSprite = Alien('green',x,y)
                 elif rowIndex >=3 and rowIndex <6: alienSprite = Alien('red',x,y)
                 self.aliens.add(alienSprite) # Add the alien sprite to the aliens group
-                
+
+    def aliensBoundaryCheck(self):
+        spawnedAliens = self.aliens.sprites()
+        for alien in spawnedAliens:
+            if alien.rect.right >=screenWidth:
+                self.alienDirection = -1
+                if self.aliens:
+                    for alien in self.aliens.sprites():
+                        alien.rect.y += 2 # Move the aliens down by 2 pixels
+            elif alien.rect.left <= 0:
+                self.alienDirection = 1
+                if self.aliens:
+                    for alien in self.aliens.sprites():
+                        alien.rect.y += 2 # Move the aliens down by 2 pixels
+
     # update the state of the game, including player and alien positions
     def updateGame(self):
         self.player.update()
+        self.aliens.update(self.alienDirection) # Update the alien positions with a specified direction
+        self.aliensBoundaryCheck() # Check if any aliens have reached the boundary of the screen
 
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
