@@ -96,7 +96,7 @@ game = Game()
 
 # time rfor the aliens to fire lasers, so they won't endup killing player & barries in first few seconds
 ALIENS_FIRING_EVENT = pygame.USEREVENT + 1
-pygame.time.set_timer(ALIENS_FIRING_EVENT, 300)
+pygame.time.set_timer(ALIENS_FIRING_EVENT, 700)
 
 while True:
     for event in pygame.event.get():
