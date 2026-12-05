@@ -12,6 +12,10 @@ class Game:
         playerSprite = Player((screenWidth/2,screenHeight),5,screenWidth,screenHeight) # Create a player sprite at the specified position
         self.player = pygame.sprite.GroupSingle(playerSprite) # Create a sprite group for the player
 
+        # scores/stats
+        self.score = 0
+        self.deaths = 0
+
         #aliens
         self.aliens = pygame.sprite.Group()
         self.alienLasers = pygame.sprite.Group() # lasers group other than player lasers group, to distinguish between player and alien lasers
@@ -81,12 +85,29 @@ class Game:
                     if pygame.sprite.spritecollide(laser, self.blocks, True): # on collision with the barrier block, that block removes
                         laser.kill()
 
+                # player lasers collide with aliens
+                for laser in self.player.sprite.lasers:
+                    if pygame.sprite.spritecollide(laser, self.aliens, True): # on collision with the barrier block, that block removes
+                        self.score += 10
+                        laser.kill()
+
             # alien lasers against player & barrier blocks
             if self.alienLasers:
                 # alien lasers collide with barrier blocks
                 for laser in self.alienLasers:
                     if pygame.sprite.spritecollide(laser, self.blocks, True): # on collision with the barrier block, that block removes
                         laser.kill()
+
+                # alien lasers collide with player
+                for laser in self.alienLasers:
+                    if pygame.sprite.spritecollide(laser, self.player, False): # on collision with the barrier block, that block removes
+                        laser.kill()
+                        self.deaths += 1
+                        print(f"Player hit by alien laser! Deaths: {self.deaths}")
+                        if self.deaths >= 3:
+                            pygame.quit()
+                            sys.exit()
+                            print("Player hit by alien laser! Game Over!")
 
 
     
