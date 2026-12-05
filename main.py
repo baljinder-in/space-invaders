@@ -1,5 +1,7 @@
+from secrets import choice
 import sys
 import pygame
+from laser import Laser
 from player import Player
 from alien import Alien
 import barrier
@@ -12,6 +14,7 @@ class Game:
 
         #aliens
         self.aliens = pygame.sprite.Group()
+        self.alienLasers = pygame.sprite.Group() # lasers group other than player lasers group, to distinguish between player and alien lasers
         self.spawnAliens(rows=6,cols=8)
         self.alienDirection = 1 # initial alien direction to +ve x-axis
 
@@ -63,16 +66,25 @@ class Game:
                     for alien in self.aliens.sprites():
                         alien.rect.y += 2 # Move the aliens down by 2 pixels
 
+    def aliensFiring(self):
+        if self.aliens:
+            randomAlien = choice(self.aliens.sprites())
+            alienLaser = Laser(randomAlien.rect.center, 6, screenHeight)
+            self.alienLasers.add(alienLaser) # Add the alien laser to the alienLasers group
+
+
     # update the state of the game, including player and alien positions
     def updateGame(self):
         self.player.update()
         self.aliens.update(self.alienDirection) # Update the alien positions with a specified direction
         self.aliensBoundaryCheck() # Check if any aliens have reached the boundary of the screen
+        self.alienLasers.update() # Update the alien laser positions
 
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
         self.aliens.draw(window) # Draw the alien sprites on the window
         self.blocks.draw(window) # Draw the barrier blocks on the window
+        self.alienLasers.draw(window) # Draw the alien lasers on the window
 
 
 pygame.init()
@@ -82,11 +94,17 @@ window = pygame.display.set_mode((screenWidth, screenHeight))
 frames = pygame.time.Clock() #for frame rates of game
 game = Game()
 
+# time rfor the aliens to fire lasers, so they won't endup killing player & barries in first few seconds
+ALIENS_FIRING_EVENT = pygame.USEREVENT + 1
+pygame.time.set_timer(ALIENS_FIRING_EVENT, 300)
+
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
+        if event.type == ALIENS_FIRING_EVENT:
+            game.aliensFiring() # Call the aliensFiring method to fire lasers from the aliens
 
     window.fill((90, 50, 30))
     game.updateGame() # Update the game state
