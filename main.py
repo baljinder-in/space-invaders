@@ -73,12 +73,30 @@ class Game:
             self.alienLasers.add(alienLaser) # Add the alien laser to the alienLasers group
 
 
+    def collisionChecks(self):
+            #player lasers against aliens & barrier blocks
+            if self.player.sprite.lasers:
+                # player lasers collide with barrier blocks
+                for laser in self.player.sprite.lasers:
+                    if pygame.sprite.spritecollide(laser, self.blocks, True): # on collision with the barrier block, that block removes
+                        laser.kill()
+
+            # alien lasers against player & barrier blocks
+            if self.alienLasers:
+                # alien lasers collide with barrier blocks
+                for laser in self.alienLasers:
+                    if pygame.sprite.spritecollide(laser, self.blocks, True): # on collision with the barrier block, that block removes
+                        laser.kill()
+
+
+    
     # update the state of the game, including player and alien positions
     def updateGame(self):
         self.player.update()
         self.aliens.update(self.alienDirection) # Update the alien positions with a specified direction
         self.aliensBoundaryCheck() # Check if any aliens have reached the boundary of the screen
         self.alienLasers.update() # Update the alien laser positions
+        self.collisionChecks() # Check for collisions between lasers and other sprites
 
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
