@@ -11,5 +11,13 @@ class Alien(pygame.sprite.Sprite):
         self.image = pygame.image.load(alienImg).convert_alpha()
         self.rect = self.image.get_rect(topleft=(x,y))
 
+        if color == 'yellow':
+            self.points = 150
+        elif color == 'green':
+            self.points = 100
+        elif color == 'red':
+            self.points = 50
+        # total is 4k
+
     def update(self, direction):
         self.rect.x += direction

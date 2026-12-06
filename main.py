@@ -16,6 +16,7 @@ class Game:
         self.score = 0
         self.lives = 3
         self.hearts = pygame.image.load('./imgs/heart.png').convert_alpha()
+        self.font = pygame.font.Font('./font/Jersey10-Regular.ttf', 20)
 
 
         #aliens
@@ -88,10 +89,12 @@ class Game:
                         laser.kill()
 
                 # player lasers collide with aliens
-                for laser in self.player.sprite.lasers:
-                    if pygame.sprite.spritecollide(laser, self.aliens, True): # on collision with the barrier block, that block removes
-                        self.score += 10
-                        laser.kill()
+                # for laser in self.player.sprite.lasers:
+                    deadAliens = pygame.sprite.spritecollide(laser, self.aliens, True)
+                    if deadAliens:
+                        for alien in deadAliens:
+                            self.score += alien.points # Increase the score by the points of the dead alien
+                            laser.kill() # Remove the laser that hit the alien
 
             # alien lasers against player & barrier blocks
             if self.alienLasers:
@@ -126,6 +129,14 @@ class Game:
             heartPositionX = 500 + (live * 30) # Adjust the x position for each heart based on the number of lives
             window.blit(self.hearts, (heartPositionX, 8))
 
+    def drawScore(self):
+        scoreText = self.font.render(f"Score: {self.score}", True, (255, 255, 255)) # Render the score text with white color
+        window.blit(scoreText, (10, 10)) # Draw the score text on the window at position (10, 10)
+        if self.score >= 4000:
+            print("You win!")
+            pygame.quit()
+            sys.exit()
+
 
     # update the state of the game, including player and alien positions
     def updateGame(self):
@@ -135,6 +146,7 @@ class Game:
         self.alienLasers.update() # Update the alien laser positions
         self.collisionChecks() # Check for collisions between lasers and other sprites
         self.drawHearts() # Draw the hearts representing player lives on the window
+        self.drawScore() # Draw the score on the window
 
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
