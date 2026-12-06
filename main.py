@@ -60,12 +60,12 @@ class Game:
         spawnedAliens = self.aliens.sprites()
         for alien in spawnedAliens:
             if alien.rect.right >=screenWidth:
-                self.alienDirection = -1
+                self.alienDirection = -10 # on collision to right, reverse direction to left
                 if self.aliens:
                     for alien in self.aliens.sprites():
                         alien.rect.y += 2 # Move the aliens down by 2 pixels
             elif alien.rect.left <= 0:
-                self.alienDirection = 1
+                self.alienDirection = 10 # on collision to left, reverse direction to right
                 if self.aliens:
                     for alien in self.aliens.sprites():
                         alien.rect.y += 2 # Move the aliens down by 2 pixels
@@ -109,6 +109,15 @@ class Game:
                             sys.exit()
                             print("Player hit by alien laser! Game Over!")
 
+                #aliens collide with player
+                if self.aliens:
+                    for alien in self.aliens:
+                        pygame.sprite.spritecollide(alien, self.blocks, True)
+
+                        if pygame.sprite.spritecollide(alien, self.player, False): # on collision with the barrier block, that block removes
+                            print("ALiens invaded! Game Over!")
+                            pygame.quit()
+                            sys.exit()
 
     
     # update the state of the game, including player and alien positions
