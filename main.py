@@ -14,7 +14,9 @@ class Game:
 
         # scores/stats
         self.score = 0
-        self.deaths = 0
+        self.lives = 3
+        self.hearts = pygame.image.load('./imgs/heart.png').convert_alpha()
+
 
         #aliens
         self.aliens = pygame.sprite.Group()
@@ -60,12 +62,12 @@ class Game:
         spawnedAliens = self.aliens.sprites()
         for alien in spawnedAliens:
             if alien.rect.right >=screenWidth:
-                self.alienDirection = -10 # on collision to right, reverse direction to left
+                self.alienDirection = -1 # on collision to right, reverse direction to left
                 if self.aliens:
                     for alien in self.aliens.sprites():
                         alien.rect.y += 2 # Move the aliens down by 2 pixels
             elif alien.rect.left <= 0:
-                self.alienDirection = 10 # on collision to left, reverse direction to right
+                self.alienDirection = 1 # on collision to left, reverse direction to right
                 if self.aliens:
                     for alien in self.aliens.sprites():
                         alien.rect.y += 2 # Move the aliens down by 2 pixels
@@ -102,9 +104,9 @@ class Game:
                 for laser in self.alienLasers:
                     if pygame.sprite.spritecollide(laser, self.player, False): # on collision with the barrier block, that block removes
                         laser.kill()
-                        self.deaths += 1
-                        print(f"Player hit by alien laser! Deaths: {self.deaths}")
-                        if self.deaths >= 3:
+                        self.lives -= 1
+                        print(f"Player hit by alien laser! Lives: {self.lives}")
+                        if self.lives <= 0:
                             pygame.quit()
                             sys.exit()
                             print("Player hit by alien laser! Game Over!")
@@ -119,7 +121,12 @@ class Game:
                             pygame.quit()
                             sys.exit()
 
-    
+    def drawHearts(self):
+        for live in range(self.lives):
+            heartPositionX = 500 + (live * 30) # Adjust the x position for each heart based on the number of lives
+            window.blit(self.hearts, (heartPositionX, 8))
+
+
     # update the state of the game, including player and alien positions
     def updateGame(self):
         self.player.update()
@@ -127,6 +134,7 @@ class Game:
         self.aliensBoundaryCheck() # Check if any aliens have reached the boundary of the screen
         self.alienLasers.update() # Update the alien laser positions
         self.collisionChecks() # Check for collisions between lasers and other sprites
+        self.drawHearts() # Draw the hearts representing player lives on the window
 
         self.player.sprite.lasers.draw(window)
         self.player.draw(window) # Draw the player sprite on the window
