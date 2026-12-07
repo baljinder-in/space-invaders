@@ -10,6 +10,7 @@ class Alien(pygame.sprite.Sprite):
         alienImg = './imgs/' + color + '.png'
         self.image = pygame.image.load(alienImg).convert_alpha()
         self.rect = self.image.get_rect(topleft=(x,y))
+        self.x = float(self.rect.x)
 
         if color == 'yellow':
             self.points = 150
@@ -19,5 +20,6 @@ class Alien(pygame.sprite.Sprite):
             self.points = 50
         # total is 4k
 
-    def update(self, direction):
-        self.rect.x += direction
+    def update(self, direction, speed=1.0):
+        self.x += direction * speed
+        self.rect.x = round(self.x)
