@@ -24,6 +24,7 @@ class Game:
         self.alienLasers = pygame.sprite.Group() # lasers group other than player lasers group, to distinguish between player and alien lasers
         self.spawnAliens(rows=6,cols=8)
         self.alienDirection = 1 # initial alien direction to +ve x-axis
+        self.alienSpeed = 1.0
 
         #barriers
         self.barrierSprite = barrier.barrierSprite
@@ -94,6 +95,7 @@ class Game:
                     if deadAliens:
                         for alien in deadAliens:
                             self.score += alien.points # Increase the score by the points of the dead alien
+                            self.alienSpeed += 0.07
                             laser.kill() # Remove the laser that hit the alien
 
             # alien lasers against player & barrier blocks
@@ -141,7 +143,7 @@ class Game:
     # update the state of the game, including player and alien positions
     def updateGame(self):
         self.player.update()
-        self.aliens.update(self.alienDirection) # Update the alien positions with a specified direction
+        self.aliens.update(self.alienDirection, self.alienSpeed) # Update the alien positions with a specified direction and speed
         self.aliensBoundaryCheck() # Check if any aliens have reached the boundary of the screen
         self.alienLasers.update() # Update the alien laser positions
         self.collisionChecks() # Check for collisions between lasers and other sprites
