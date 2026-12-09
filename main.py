@@ -108,6 +108,7 @@ class Game:
                     if pygame.sprite.spritecollide(laser, self.player, False): # on collision with the barrier block, that block removes
                         laser.kill()
                         self.lives -= 1
+                        self.player.sprite.rect.midbottom = (screenWidth/2, screenHeight)
                         print(f"Player hit by alien laser! Lives: {self.lives}")
                         if self.lives <= 0:
                             pygame.quit()
